@@ -28,10 +28,12 @@ pipeline {
         withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'U', passwordVariable: 'P'),
                          sshUserPrivateKey(credentialsId: 'app-ssh', keyFileVariable: 'KEY')]) {
           sh '''
-            cd doner
-            OPT="-i $KEY -o StrictHostKeyChecking=accept-new"
-            scp $OPT deploy/docker-compose.yml ubuntu@$APP_IP:
-            ssh $OPT ubuntu@$APP_IP "DOCKER_USER=$U TAG=$BUILD_NUMBER sudo -E docker compose up -d"
+            ssh -i $KEY -o StrictHostKeyChecking=accept-new ec2-user@$APP_IP "
+              sudo docker network create donor-net || true
+              sudo docker rm -f backend frontend || true
+              sudo docker run -d --name backend --network donor-net -p 8081:8081 -v donors:/data --restart always $U/donor-backend:$BUILD_NUMBER &&
+              sudo docker run -d --name frontend --network donor-net -p 8080:8080 -e BACKEND_URL=http://backend:8081 --restart always $U/donor-frontend:$BUILD_NUMBER
+            "
           '''
         }
       }
