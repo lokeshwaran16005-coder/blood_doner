@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Blood Donor Finder</title>
+<style>body{font-family:sans-serif;max-width:900px;margin:30px auto;padding:0 12px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}</style></head>
+<body>
+<h1>Blood Donor Finder</h1>
+<form method="post" action="/add">
+  <input name="name" placeholder="Donor name" required>
+  <select name="bloodGroup"><option th:each="g : ${groups}" th:text="${g}"></option></select>
+  <input name="city" placeholder="City" required>
+  <input name="phone" placeholder="Phone" required>
+  <button>Add donor</button>
+</form><br>
+<form method="get" action="/">
+  <select name="group"><option value="">All groups</option>
+    <option th:each="g : ${groups}" th:value="${g}" th:text="${g}" th:selected="${g == group}"></option></select>
+  <button>Search</button>
+</form><br>
+<table>
+  <tr><th>Name</th><th>Group</th><th>City</th><th>Phone</th><th>Status</th><th>Action</th></tr>
+  <tr th:each="d : ${donors}">
+    <td th:text="${d['name']}"></td><td th:text="${d['bloodGroup']}"></td>
+    <td th:text="${d['city']}"></td><td th:text="${d['phone']}"></td>
+    <td th:text="${d['available']} ? 'Available' : 'Not available'"></td>
+    <td><form method="post" action="/toggle">
+      <input type="hidden" name="id" th:value="${d['id']}">
+      <button>Change status</button>
+    </form></td>
+  </tr>
+</table>
+</body></html>
